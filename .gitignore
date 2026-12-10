@@ -1,0 +1,6 @@
+# Publiek repo: alleen de gebouwde site (docs/) gaat naar GitHub.
+# config.json, build.py, template.html, README en qr/ bevatten de oplossingen
+# en blijven lokaal.
+/*
+!/.gitignore
+!/docs/
