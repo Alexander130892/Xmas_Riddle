@@ -107,7 +107,9 @@
     backdrop-filter: blur(3px);
     box-shadow: 0 10px 40px rgba(0,0,0,.35);
   }
-  .question { font-size: 1.15rem; line-height: 1.55; margin: 0 0 1.4em; text-align: left; }
+  .question { font-size: 1.15rem; line-height: 1.5; margin: 0 0 1.4em; text-align: left; }
+  .question .ql { display: block; }
+  .question .ql + .ql { margin-top: .6em; }
   form { display: flex; gap: 10px; justify-content: center; }
   input {
     font: inherit; font-size: 1.4rem; text-align: center;
@@ -168,7 +170,7 @@
 </main>
 
 <script>
-const DATA = {"id": "voetbal", "name": "Viktor", "unlock": 1795561200000, "locked": false, "maxTries": 3, "lockSeconds": 60, "question": "Op welke plaats eindigden de Rode Duivels op het WK van 2018? Trek ervan af hoeveel gele kaarten één rode kaart opleveren.", "iter": 150000, "salt": "PUpU4lHQH97y6os5j+CO6Q==", "iv": "CqBF5OveYDW+qqrl", "ct": "BN3nKIOkQm3shbU5gcGsF9v/z3gfGJADgv/jW7I8ohz8xbPgt8qi6Yra9DQZPixsdaYh8MxwC+pKktTZ+F+FO0Lw5f5dRp0g+led7i2K"};
+const DATA = {"id": "voetbal", "name": "Viktor", "unlock": 1795561200000, "locked": false, "maxTries": 3, "lockSeconds": 60, "question": "Op welke plaats eindigden de Rode Duivels op het WK van 2018?\nTrek ervan af hoeveel gele kaarten één rode kaart opleveren.", "iter": 150000, "salt": "vFi02bfknWzUffqZxl6udg==", "iv": "Ow/Ite1gGcJgr/d4", "ct": "8aJeJ/fyCesAdhr7qmEVAyQyTFmKjvq47Q8TggzW6RxQp2WsIWNu8CO+smEAlc/fe2dhTl9D3B3wBVEi20qc1F4LNpwC+kTZDW9gUL5e"};
 
 /* ---------- Opslag (kan ontbreken of falen, dus altijd in try/catch) ---------- */
 const store = {
@@ -277,7 +279,9 @@ function showReveal(p, animate) {
 function showQuestion() {
   $('sub').textContent = 'Los dit op. Jij alleen kent het antwoord.';
   $('card').innerHTML =
-    '<p class="question">' + esc(DATA.question) + '</p>' +
+    '<p class="question">' +
+      DATA.question.split('\n').map(l => '<span class="ql">' + esc(l) + '</span>').join('') +
+    '</p>' +
     '<form id="f" autocomplete="off">' +
       '<input id="a" inputmode="numeric" aria-label="Antwoord" placeholder="?">' +
       '<button id="b" type="submit">Check</button>' +

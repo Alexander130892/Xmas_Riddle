@@ -107,7 +107,9 @@
     backdrop-filter: blur(3px);
     box-shadow: 0 10px 40px rgba(0,0,0,.35);
   }
-  .question { font-size: 1.15rem; line-height: 1.55; margin: 0 0 1.4em; text-align: left; }
+  .question { font-size: 1.15rem; line-height: 1.5; margin: 0 0 1.4em; text-align: left; }
+  .question .ql { display: block; }
+  .question .ql + .ql { margin-top: .6em; }
   form { display: flex; gap: 10px; justify-content: center; }
   input {
     font: inherit; font-size: 1.4rem; text-align: center;
@@ -168,7 +170,7 @@
 </main>
 
 <script>
-const DATA = {"id": "wetenschap", "name": "Simon", "unlock": 1795561200000, "locked": false, "maxTries": 3, "lockSeconds": 60, "question": "Neem het aantal onderdelen van de tienkamp. Trek het atoomnummer af van het element waaruit een diamant bestaat. Tel er het atoomnummer van het lichtste element bij.", "iter": 150000, "salt": "0OiVScSfRlr8IW+DSX4IcA==", "iv": "2bqHJpMmOGoBWh50", "ct": "m5AcFogPGeVgOgTTu1cUmlV/jL72IIg0PSxs8iDDSaNjMDAuVzFzf5oXJxZ/OQmKgFReNFvgeXuMUrY3W7N3PP1RZMbF9+u0oAeImdft+lw="};
+const DATA = {"id": "wetenschap", "name": "Simon", "unlock": 1795561200000, "locked": false, "maxTries": 3, "lockSeconds": 60, "question": "Neem het aantal onderdelen van de tienkamp.\nTrek het atoomnummer af van het element waaruit een diamant bestaat.\nTel er het atoomnummer van het lichtste element bij.", "iter": 150000, "salt": "pAJxZTjPDQqQgxWO9B2PTw==", "iv": "XLLnJAklk3S5nVOZ", "ct": "8VwbyOuJ79WvUqAgBZawVnWjs+rVLpGKpnyJOmSGPAuETUAx8EUB+TM4QJBJy4rRAbet92NWIQBxplauhakb0RRr5K/ta0UG23TQt/7Hvzo="};
 
 /* ---------- Opslag (kan ontbreken of falen, dus altijd in try/catch) ---------- */
 const store = {
@@ -277,7 +279,9 @@ function showReveal(p, animate) {
 function showQuestion() {
   $('sub').textContent = 'Los dit op. Jij alleen kent het antwoord.';
   $('card').innerHTML =
-    '<p class="question">' + esc(DATA.question) + '</p>' +
+    '<p class="question">' +
+      DATA.question.split('\n').map(l => '<span class="ql">' + esc(l) + '</span>').join('') +
+    '</p>' +
     '<form id="f" autocomplete="off">' +
       '<input id="a" inputmode="numeric" aria-label="Antwoord" placeholder="?">' +
       '<button id="b" type="submit">Check</button>' +
