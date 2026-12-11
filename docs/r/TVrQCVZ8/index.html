@@ -147,6 +147,12 @@
   .line { font-size: 1.3rem; font-style: italic; line-height: 1.5; margin: 0 0 .8em; }
   .hint { color: var(--muted); font-size: .95rem; }
 
+  .reset {
+    margin-top: 1.4em; background: none; border: 1px solid rgba(232,194,106,.4);
+    color: var(--muted); font-size: .9rem; padding: .4em .9em;
+  }
+  .reset:active { background: rgba(255,255,255,.06); }
+
   .locked .big { font-size: 3rem; margin-bottom: .2em; }
   .countdown { font-variant-numeric: tabular-nums; font-size: 1.3rem; color: var(--gold); margin-top: .6em; }
 </style>
@@ -162,7 +168,7 @@
 </main>
 
 <script>
-const DATA = {"id": "voetbal", "name": "Viktor", "unlock": 1795561200000, "locked": false, "maxTries": 3, "lockSeconds": 60, "question": "Op welke plaats eindigden de Rode Duivels op het WK van 2018? Trek ervan af hoeveel gele kaarten één rode kaart opleveren.", "iter": 150000, "salt": "FHyF3qfHh0AtZAjdRCdkaQ==", "iv": "423011ieJtVYJMiF", "ct": "FJMWuwGNxvzQcxAkVSReZtDiyKLWvqs8w8VKDfdXGvenqjJsZO0VYvsQXGoGp6CWCr4xM/mA/y3ePlSMIIjfSDguL/SxbtU9g66am2xc"};
+const DATA = {"id": "voetbal", "name": "Viktor", "unlock": 1795561200000, "locked": false, "maxTries": 3, "lockSeconds": 60, "question": "Op welke plaats eindigden de Rode Duivels op het WK van 2018? Trek ervan af hoeveel gele kaarten één rode kaart opleveren.", "iter": 150000, "salt": "PUpU4lHQH97y6os5j+CO6Q==", "iv": "CqBF5OveYDW+qqrl", "ct": "BN3nKIOkQm3shbU5gcGsF9v/z3gfGJADgv/jW7I8ohz8xbPgt8qi6Yra9DQZPixsdaYh8MxwC+pKktTZ+F+FO0Lw5f5dRp0g+led7i2K"};
 
 /* ---------- Opslag (kan ontbreken of falen, dus altijd in try/catch) ---------- */
 const store = {
@@ -170,6 +176,11 @@ const store = {
   set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} },
 };
 const KEY = 'zt_' + DATA.id;
+function resetState() {
+  for (const k of ['_ok', '_fails', '_lock']) {
+    try { localStorage.removeItem(KEY + k); } catch (e) {}
+  }
+}
 
 /* ---------- Adventkalender: deurtjes 1-25 door elkaar, alleen 25 open ---------- */
 (function advent() {
@@ -257,7 +268,9 @@ function showReveal(p, animate) {
       '<div class="bauble">' + esc(p.digit) + '</div>' +
       '<p class="line">“' + esc(p.line) + '”</p>' +
       '<p class="hint">Alleen kom je niet ver. Zoek de anderen.</p>' +
+      '<button type="button" class="reset" id="rs">↺ Opnieuw</button>' +
     '</div>';
+  $('rs').addEventListener('click', () => { resetState(); showQuestion(); });
   if (animate) requestAnimationFrame(() => $('rv').classList.add('show'));
 }
 
@@ -318,6 +331,10 @@ function showQuestion() {
   if (!window.crypto || !crypto.subtle) {
     $('card').textContent = 'Deze pagina werkt alleen via https.';
     return;
+  }
+  if (new URLSearchParams(location.search).has('reset')) {
+    resetState();
+    history.replaceState(null, '', location.pathname);   // ?reset weer uit de URL
   }
   if (DATA.locked || Date.now() < DATA.unlock) { showLocked(); return; }
 

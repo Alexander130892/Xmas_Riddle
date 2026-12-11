@@ -147,6 +147,12 @@
   .line { font-size: 1.3rem; font-style: italic; line-height: 1.5; margin: 0 0 .8em; }
   .hint { color: var(--muted); font-size: .95rem; }
 
+  .reset {
+    margin-top: 1.4em; background: none; border: 1px solid rgba(232,194,106,.4);
+    color: var(--muted); font-size: .9rem; padding: .4em .9em;
+  }
+  .reset:active { background: rgba(255,255,255,.06); }
+
   .locked .big { font-size: 3rem; margin-bottom: .2em; }
   .countdown { font-variant-numeric: tabular-nums; font-size: 1.3rem; color: var(--gold); margin-top: .6em; }
 </style>
@@ -162,7 +168,7 @@
 </main>
 
 <script>
-const DATA = {"id": "skater", "name": "Cyril", "unlock": 1795561200000, "locked": false, "maxTries": 3, "lockSeconds": 60, "question": "Bij een kickflip draait je board 360° rond de lengteas. Een tre flip doet daar nog een draai van 360° rond de verticale as bij. Hoeveel graden draait het board in totaal bij een tre flip? Deel dat door 360.", "iter": 150000, "salt": "FVFRsbxZhLHJMs39nbcpdQ==", "iv": "WGYLBnfj+XzyTrOQ", "ct": "LT55jO0bXCi1/EeFswdSjjAmlpeiOGhhVOqJlOuW7FGWgK727T1qyOT161ffJG8bRCAl6sAadAx74H0uiOxqtPhUrrOeFA=="};
+const DATA = {"id": "skater", "name": "Cyril", "unlock": 1795561200000, "locked": false, "maxTries": 3, "lockSeconds": 60, "question": "Bij een kickflip draait je board 360° rond de lengteas. Een tre flip doet daar nog een draai van 360° rond de verticale as bij. Hoeveel graden draait het board in totaal bij een tre flip? Deel dat door 360.", "iter": 150000, "salt": "HIuxr4R+H68Np91aoA7fAA==", "iv": "BhJnXDGypYnpLDN5", "ct": "5kcyIJGwz6xC2InlhkgtddwRc/qudVhD6U7INeIn4MYJxpOG+mp24jozqf8Bzu2Wxco3AKNnROV9KVBJhGo3ytA7w3/XTQ=="};
 
 /* ---------- Opslag (kan ontbreken of falen, dus altijd in try/catch) ---------- */
 const store = {
@@ -170,6 +176,11 @@ const store = {
   set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} },
 };
 const KEY = 'zt_' + DATA.id;
+function resetState() {
+  for (const k of ['_ok', '_fails', '_lock']) {
+    try { localStorage.removeItem(KEY + k); } catch (e) {}
+  }
+}
 
 /* ---------- Adventkalender: deurtjes 1-25 door elkaar, alleen 25 open ---------- */
 (function advent() {
@@ -257,7 +268,9 @@ function showReveal(p, animate) {
       '<div class="bauble">' + esc(p.digit) + '</div>' +
       '<p class="line">“' + esc(p.line) + '”</p>' +
       '<p class="hint">Alleen kom je niet ver. Zoek de anderen.</p>' +
+      '<button type="button" class="reset" id="rs">↺ Opnieuw</button>' +
     '</div>';
+  $('rs').addEventListener('click', () => { resetState(); showQuestion(); });
   if (animate) requestAnimationFrame(() => $('rv').classList.add('show'));
 }
 
@@ -318,6 +331,10 @@ function showQuestion() {
   if (!window.crypto || !crypto.subtle) {
     $('card').textContent = 'Deze pagina werkt alleen via https.';
     return;
+  }
+  if (new URLSearchParams(location.search).has('reset')) {
+    resetState();
+    history.replaceState(null, '', location.pathname);   // ?reset weer uit de URL
   }
   if (DATA.locked || Date.now() < DATA.unlock) { showLocked(); return; }
 
